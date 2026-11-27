@@ -1,0 +1,7 @@
+#!/bin/sh
+# Refuses a commit that would add company content. Install with:
+#   cp hooks/pre-commit .git/hooks/pre-commit
+# The forbidden-terms list is found through the private settings file, which
+# lives outside this repository. If it cannot be found, the commit is refused.
+root="$(git rev-parse --show-toplevel)"
+exec python3 "$root/bin/eng" check --staged --repo "$root"

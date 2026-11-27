@@ -1,0 +1,182 @@
+{
+  "learning": {
+    "maps": true,
+    "predict_then_reveal": true,
+    "teach_back": true,
+    "spaced_review": true
+  },
+  "budgets": {
+    "map_facts_max": 10,
+    "brief_words_to_go_by_tier": {
+      "0": 0,
+      "1": 60,
+      "2": 250,
+      "3": 400
+    },
+    "return_words_max": 150,
+    "retro_proposals_max": 5,
+    "retro_words_max": 450,
+    "research_items_max": 3,
+    "review_cards_per_day": 5,
+    "journal_words_max": 250
+  },
+  "tiers": {
+    "0": {
+      "example": "read-only exploration, local scratch work, a spike",
+      "requires": [
+        "return format"
+      ]
+    },
+    "1": {
+      "example": "reversible, small reach: code behind a flag, docs, tests",
+      "requires": [
+        "brief check passes",
+        "return format"
+      ]
+    },
+    "2": {
+      "example": "reversible with effort, or wide reach: a multi-PR stack, a shared interface",
+      "requires": [
+        "design checkpoint before code",
+        "challenge",
+        "independent verification",
+        "teach-back",
+        "return format"
+      ]
+    },
+    "3": {
+      "example": "irreversible, costly or outward-facing: data deletion, a migration, a merge, a message to people, an expensive run",
+      "requires": [
+        "everything in tier 2",
+        "pre-flight question",
+        "cheap smoke test first",
+        "explicit go-ahead"
+      ]
+    }
+  },
+  "metrics": {
+    "scratch_paths": [
+      "/tmp/",
+      "/private/tmp/",
+      "/var/folders/",
+      "/.bb/",
+      "/artifacts/",
+      "/.claude/",
+      "/.codex/",
+      "/.agents/"
+    ]
+  },
+  "journal": {
+    "end_of_day_hour": 17,
+    "grace_hours": 2,
+    "lookback_days": 7,
+    "agent_lookback_days": 14,
+    "exchanges_per_thread": 20,
+    "sources": [
+      "bb-event-log",
+      "chat-agent-channel",
+      "work-tracker-streams"
+    ]
+  },
+  "gates": {
+    "parallel_implementation": {
+      "min_tier2_verified": 10,
+      "max_check_gaps": 1
+    }
+  },
+  "review": {
+    "intervals_days": [
+      1,
+      3,
+      7,
+      16,
+      35
+    ]
+  },
+  "research": {
+    "half_life_days": 30,
+    "max_age_days": 180,
+    "min_reactions": {
+      "hn": 30,
+      "github": 100
+    },
+    "logged_per_run": 10,
+    "shown_per_run": 3,
+    "queries": {
+      "late question": [
+        "agent plan review",
+        "spec driven development",
+        "understanding agent code",
+        "coding agent workflow"
+      ],
+      "supervision chore": [
+        "agent harness",
+        "coding agent CI",
+        "agent hooks",
+        "stacked pull requests agent"
+      ],
+      "correction": [
+        "agent rules",
+        "AGENTS.md"
+      ],
+      "rework": [
+        "agent verification",
+        "coding agent evals"
+      ],
+      "catch-up": [
+        "agent memory",
+        "context engineering"
+      ],
+      "reading load": [
+        "agent output review",
+        "cognitive debt"
+      ]
+    },
+    "watchlist": [
+      {
+        "name": "Lauren Tan, pstack",
+        "url": "https://github.com/cursor/plugins/tree/main/pstack"
+      },
+      {
+        "name": "Anthropic engineering",
+        "url": "https://www.anthropic.com/engineering"
+      },
+      {
+        "name": "Claude Code best practices",
+        "url": "https://code.claude.com/docs/en/best-practices"
+      },
+      {
+        "name": "Ryan Lopopolo, harness engineering",
+        "url": "https://openai.com/index/harness-engineering/"
+      },
+      {
+        "name": "Peter Steinberger",
+        "url": "https://steipete.me/posts"
+      },
+      {
+        "name": "Dex Horthy",
+        "url": "https://github.com/humanlayer"
+      },
+      {
+        "name": "Jesse Vincent, Superpowers",
+        "url": "https://github.com/obra/superpowers"
+      },
+      {
+        "name": "Cursor engineering blog",
+        "url": "https://cursor.com/blog"
+      },
+      {
+        "name": "Simon Willison, agentic engineering patterns",
+        "url": "https://simonwillison.net/guides/agentic-engineering-patterns/"
+      },
+      {
+        "name": "Mitchell Hashimoto",
+        "url": "https://mitchellh.com/writing"
+      },
+      {
+        "name": "AI Engineer talks",
+        "url": "https://ai.engineer/talks"
+      }
+    ]
+  }
+}

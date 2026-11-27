@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+settings.json
+private/
+.env
+.env.*
+*.db
+*.db-*
+*.sqlite*
