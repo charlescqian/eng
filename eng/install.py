@@ -53,9 +53,15 @@ def apply(settings: Settings) -> list[dict]:
     runner = settings.skills_dir / "eng" / "run"
     runner.write_text(RUNNER.format(settings=settings.private_path, repo=REPO))
     runner.chmod(runner.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    skills_root = settings.skills_dir.resolve()
     for extra in settings.private.get("extra_skill_dirs", []):
+        extra_dir = Path(extra).expanduser()
+        if extra_dir.exists() and extra_dir.resolve() == skills_root:
+            continue
         for row in rows:
-            link = Path(extra).expanduser() / row["skill"]
+            link = extra_dir / row["skill"]
+            if link.is_symlink() and not link.exists():
+                link.unlink()
             if not link.exists() and not link.is_symlink():
                 link.parent.mkdir(parents=True, exist_ok=True)
                 link.symlink_to(row["target"])
@@ -65,7 +71,10 @@ def apply(settings: Settings) -> list[dict]:
 def doctor(settings: Settings) -> list[str]:
     """Everything that would make the system quietly not work."""
     problems = []
-    for key in ("vault", "bb_db", "forbidden_terms", "skills_dir"):
+    required_keys = ["vault", "forbidden_terms", "skills_dir"]
+    if settings.runtime == "bb":
+        required_keys.insert(1, "bb_db")
+    for key in required_keys:
         try:
             path = getattr(settings, key)
         except Exception as error:

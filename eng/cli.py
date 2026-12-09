@@ -9,7 +9,7 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from . import budget, confidential, gates, install, journal, learning, records, research, retro, verify, visual
+from . import budget, confidential, gates, init, install, journal, learning, records, research, retro, todo, track, verify, visual
 from .settings import REPO, NotConfigured, load
 
 
@@ -204,6 +204,39 @@ def doctor(settings, args) -> int:
     return 1 if problems else 0
 
 
+def init_cmd(settings, args) -> int:
+    try:
+        result = init.run(
+            runtime=args.runtime,
+            agents=args.agents,
+            vault=args.vault,
+            settings_path=args.settings,
+            skills_dir=args.skills_dir,
+            non_interactive=args.non_interactive,
+        )
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    _out(result)
+    return 0
+
+
+def track_cmd(settings, args) -> int:
+    return track.run(
+        settings,
+        vault_override=args.vault,
+        days=args.days,
+        as_json=args.json,
+        to_stdout=args.stdout,
+        no_write=args.no_write,
+        quiet=args.quiet,
+    )
+
+
+def todo_cmd(settings, args) -> int:
+    return todo.run(settings, args)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="eng")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -255,6 +288,37 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--staged", action="store_true"); p.add_argument("--repo")
 
     p = sub.add_parser("install"); p.set_defaults(run=install_cmd); p.add_argument("--apply", action="store_true")
+
+    p = sub.add_parser("init"); p.set_defaults(run=init_cmd)
+    p.add_argument("--runtime", choices=list(init.RUNTIMES))
+    p.add_argument("--agents")
+    p.add_argument("--vault")
+    p.add_argument("--settings")
+    p.add_argument("--skills-dir")
+    p.add_argument("--non-interactive", action="store_true")
+
+    p = sub.add_parser("track"); p.set_defaults(run=track_cmd)
+    p.add_argument("action", nargs="?", default="sync", choices=["sync"])
+    p.add_argument("--vault")
+    p.add_argument("--days", type=int, default=14)
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--stdout", action="store_true")
+    p.add_argument("--no-write", action="store_true")
+    p.add_argument("--quiet", action="store_true")
+
+    p = sub.add_parser("todo"); p.set_defaults(run=todo_cmd)
+    p.add_argument("--vault")
+    p.add_argument("--quiet", action="store_true")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--dump-sources", action="store_true")
+    p.add_argument("--check-queue", action="store_true")
+    p.add_argument("--open-cooldown-hours", type=float, default=todo.OPEN_COOLDOWN_HOURS)
+    p.add_argument("--unverifiable-cooldown-hours", type=float, default=todo.UNVERIFIABLE_COOLDOWN_HOURS)
+    p.add_argument("--all", action="store_true")
+    p.add_argument("--record-evidence", metavar="PATH")
+    p.add_argument("--now")
+    p.add_argument("--fixture")
+    p.add_argument("--force", action="store_true")
 
     args = parser.parse_args(argv)
     try:

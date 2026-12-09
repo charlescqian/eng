@@ -78,6 +78,25 @@
       "work-tracker-streams"
     ]
   },
+  "todo": {
+    "enabled": false,
+    "model": "",
+    "thinking": "low",
+    "cli": "pi",
+    "command": "",
+    "args": [],
+    "pr_hosts": [
+      {
+        "name": "github",
+        "host": "github.com",
+        "cli": "gh",
+        "kind": "github"
+      }
+    ],
+    "bot_logins": [],
+    "redact_prefixes": [],
+    "inactive_days": 14
+  },
   "gates": {
     "parallel_implementation": {
       "min_tier2_verified": 10,

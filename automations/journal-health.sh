@@ -7,7 +7,7 @@
 #   VAULT  the notes vault, used as the thread's workspace so it can write there
 #   MODEL  the model the thread runs on
 #
-# The prompt must keep the phrase in eng/bb.py SCHEDULED_MARK, so that the
+# The prompt must keep the phrase in eng/adapters/base.py SCHEDULED_MARK, so that the
 # thread it starts is not counted as his own work.
 run="$HOME/.agents/skills/eng/run"
 report="$("$run" journal health)"
