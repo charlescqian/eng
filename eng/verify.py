@@ -23,12 +23,28 @@ PHASES = {
 
 
 def _sections(brief: str, wanted: tuple[str, ...]) -> str:
-    kept, keep = [], False
+    kept: list[str] = []
+    keep_level: int | None = None
+    in_fence = False
     for line in brief.splitlines():
-        heading = re.match(r"^#{1,6}\s+(.*)$", line)
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            if keep_level is not None:
+                kept.append(line)
+            continue
+        heading = None if in_fence else re.match(r"^(#{1,6})\s+(.*)$", line)
         if heading:
-            keep = heading.group(1).strip().lower().startswith(wanted)
-        if keep:
+            level = len(heading.group(1))
+            title = heading.group(2).strip().lower()
+            if keep_level is not None and level > keep_level:
+                kept.append(line)
+                continue
+            if title.startswith(wanted):
+                keep_level = level
+                kept.append(line)
+            else:
+                keep_level = None
+        elif keep_level is not None:
             kept.append(line)
     return "\n".join(kept).strip()
 

@@ -195,6 +195,43 @@ class Journal(Fixture):
         self.assertEqual(journal.health(self.settings, datetime.fromisoformat("2030-01-07T15:00"))["missed"], [])
         self.assertEqual(journal.health(self.settings, datetime.fromisoformat("2030-01-07T19:30"))["missed"], ["2030-01-07"])
 
+    def test_journal_keeps_readonly_child_workers(self):
+        self.thread("lead", provider="agent-a")
+        self.thread("audit", provider="agent-b", parent="lead")
+        self.thread("orphan", provider="agent-c")
+        self.prompt("lead", "2030-01-07T09:00", "Audit the config")
+        self.prompt("audit", "2030-01-07T09:05", "Run read-only audit", initiator="agent")
+        self.reply("audit", "2030-01-07T09:10", "Verified 3 flags; zero issues found.")
+        self.reply("orphan", "2030-01-07T09:15", "Stray top-level message with no user prompt")
+        day = journal.collect(self.settings, date(2030, 1, 7))
+        by_id = {row["thread"]: row for row in day["threads"]}
+        self.assertIn("audit", by_id)
+        self.assertEqual(by_id["audit"]["files_changed"], 0)
+        self.assertEqual(by_id["audit"]["prompt_count"], 0)
+        self.assertIn("Verified 3 flags", by_id["audit"]["last_reply"])
+        self.assertNotIn("orphan", by_id)
+
+    def test_journal_maps_domain_leads(self):
+        lead_id = "thr_" + "lead0001"
+        child_id = "thr_" + "work0002"
+        domains_dir = Path(self.settings.vault) / "Work" / "Domains"
+        domains_dir.mkdir(parents=True, exist_ok=True)
+        (domains_dir / "Productivity.md").write_text(
+            f"---\ndomain: productivity\nstatus: active\nchief_thread: \"{lead_id}\"\n---\n# Productivity\n",
+            encoding="utf-8",
+        )
+        self.thread(lead_id, provider="agent-a")
+        self.thread(child_id, provider="agent-b", parent=lead_id)
+        self.prompt(lead_id, "2030-01-07T10:00", "Check kit status")
+        self.reply(lead_id, "2030-01-07T10:02", "All green.")
+        self.reply(child_id, "2030-01-07T10:05", "Read-only check passed.")
+        day = journal.collect(self.settings, date(2030, 1, 7))
+        by_id = {row["thread"]: row for row in day["threads"]}
+        self.assertEqual(by_id[lead_id]["domain"], "Productivity")
+        self.assertEqual(by_id[lead_id]["stream"], "Productivity")
+        self.assertEqual(by_id[child_id]["domain"], "Productivity")
+        self.assertEqual(by_id[child_id]["stream"], "Productivity")
+
 
 class Confidentiality(Fixture):
     def repo(self, files):
@@ -318,6 +355,30 @@ class Verifier(Fixture):
         with self.assertRaises(ValueError):
             verify.prompt(self.BRIEF, "after")
         self.assertIn("Run the retry test", verify.prompt(self.BRIEF, "precheck"))
+
+    def test_verify_preserves_subheadings(self):
+        brief = (
+            "# Brief\n"
+            "## Goal\nKeep subheadings.\n"
+            "## Tier\n2\n"
+            "## Plan\nSECRET PLAN\n"
+            "### Secret step\nHidden.\n"
+            "## Checks\n"
+            "### Plumbing\n1. Run unit tests.\n"
+            "#### Deep detail\nCheck exit code 0.\n"
+            "### Data accuracy\n2. Check exact counts.\n"
+            "## Out of scope\n"
+            "### Excluded item\nDo not include this.\n"
+        )
+        extracted = verify.brief_for_verifier(brief)
+        self.assertIn("### Plumbing", extracted)
+        self.assertIn("1. Run unit tests.", extracted)
+        self.assertIn("#### Deep detail", extracted)
+        self.assertIn("### Data accuracy", extracted)
+        self.assertIn("2. Check exact counts.", extracted)
+        self.assertNotIn("SECRET PLAN", extracted)
+        self.assertNotIn("Secret step", extracted)
+        self.assertNotIn("Excluded item", extracted)
 
 
 class Visuals(Fixture):

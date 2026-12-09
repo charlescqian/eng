@@ -34,6 +34,10 @@ class Settings:
         return Path(value).expanduser()
 
     @property
+    def runtime(self) -> str:
+        return (self.private.get("runtime") or "bb").strip().lower()
+
+    @property
     def vault(self) -> Path:
         return self._path("vault")
 
@@ -53,6 +57,19 @@ class Settings:
     @property
     def skills_dir(self) -> Path:
         return self._path("skills_dir")
+
+    @property
+    def chat_agent(self) -> dict | None:
+        value = self.private.get("chat_agent")
+        return value if isinstance(value, dict) and value.get("note") else None
+
+    @property
+    def todo_config(self) -> dict:
+        base = dict(self.config.get("todo") or {})
+        override = self.private.get("todo")
+        if isinstance(override, dict):
+            base.update(override)
+        return base
 
     @property
     def scratch(self) -> list[str]:

@@ -41,7 +41,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from . import bb
+from .adapters.base import AgentMessage, Log, Prompt
 
 # Understanding and design questions. Deliberately keyword-based: cheap, stable
 # from week to week, and auditable. Precision is reported next to the baseline.
@@ -140,13 +140,13 @@ def _round(value, digits):
 class Task:
     root: str
     title: str
-    first: bb.Prompt
-    go_ahead: bb.Prompt
+    first: Prompt
+    go_ahead: Prompt
     implementation_start: int
     implementation_thread: str
     prompts_before: int                       # his prompts up to and including the go-ahead
     late_prompts: int
-    late_questions: list[bb.Prompt] = field(default_factory=list)
+    late_questions: list[Prompt] = field(default_factory=list)
 
     @property
     def minutes(self) -> float:
@@ -162,7 +162,7 @@ class Task:
         return self.go_ahead is self.first
 
 
-def families(log: bb.Log) -> dict[str, set[str]]:
+def families(log: Log) -> dict[str, set[str]]:
     """Top-level thread id -> itself plus every thread spawned or forked from it."""
     def root_of(thread_id: str) -> str:
         seen = set()
@@ -185,7 +185,7 @@ def is_scratch(path: str, patterns: list[str]) -> bool:
     return any(p in path for p in patterns)
 
 
-def tasks(log: bb.Log, scratch: list[str]) -> list[Task]:
+def tasks(log: Log, scratch: list[str]) -> list[Task]:
     prompts_by_thread = defaultdict(list)
     for prompt in log.prompts:
         if prompt.initiator == "user":
@@ -216,7 +216,7 @@ def tasks(log: bb.Log, scratch: list[str]) -> list[Task]:
     return sorted(result, key=lambda t: t.first.ts)
 
 
-def reply_latencies(log: bb.Log) -> list[float]:
+def reply_latencies(log: Log) -> list[float]:
     """Minutes from the end of an agent turn to his next prompt in that thread."""
     timeline = defaultdict(list)
     for turn in log.turns:
@@ -237,16 +237,16 @@ def reply_latencies(log: bb.Log) -> list[float]:
     return waits
 
 
-def turn_minutes(log: bb.Log) -> list[float]:
+def turn_minutes(log: Log) -> list[float]:
     return [(t.completed - t.started) / 60000 for t in log.turns
             if t.started and t.completed and t.completed >= t.started]
 
 
-def reading_load(log: bb.Log) -> dict[date, dict[str, int]]:
+def reading_load(log: Log) -> dict[date, dict[str, int]]:
     """Words written to him per day: all agent messages, and the last message
     of each turn (the part most likely to be read in full)."""
     per_day: dict[date, dict[str, int]] = defaultdict(lambda: {"all": 0, "final": 0})
-    last_in_turn: dict[tuple[str, str | None], bb.AgentMessage] = {}
+    last_in_turn: dict[tuple[str, str | None], AgentMessage] = {}
     for message in log.messages:
         per_day[local_day(message.ts)]["all"] += len(message.text.split())
         key = (message.thread, message.turn)
@@ -257,16 +257,16 @@ def reading_load(log: bb.Log) -> dict[date, dict[str, int]]:
     return per_day
 
 
-def working_days(log: bb.Log) -> list[date]:
+def working_days(log: Log) -> list[date]:
     """Weekdays on which he wrote at least one prompt."""
     days = {local_day(p.ts) for p in log.prompts if p.initiator == "user"}
     return sorted(d for d in days if d.weekday() < 5)
 
 
-def friction(log: bb.Log, task_list: list[Task]) -> dict[str, list[bb.Prompt]]:
+def friction(log: Log, task_list: list[Task]) -> dict[str, list[Prompt]]:
     """His follow-up prompts grouped by recurring kind of friction, with the
     prompts themselves kept as evidence."""
-    groups: dict[str, list[bb.Prompt]] = {name: [] for name in FRICTION}
+    groups: dict[str, list[Prompt]] = {name: [] for name in FRICTION}
     groups["late question"] = [p for t in task_list for p in t.late_questions]
     seen_first = set()
     for prompt in sorted((p for p in log.prompts if p.initiator == "user"), key=lambda p: (p.thread, p.seq)):
@@ -279,16 +279,16 @@ def friction(log: bb.Log, task_list: list[Task]) -> dict[str, list[bb.Prompt]]:
     return groups
 
 
-def since(log: bb.Log, start_ms: int) -> bb.Log:
+def since(log: Log, start_ms: int) -> Log:
     """The part of a log from `start_ms` on."""
-    return bb.Log(log.threads,
+    return Log(log.threads,
                   [p for p in log.prompts if p.ts >= start_ms],
                   [m for m in log.messages if m.ts >= start_ms],
                   [t for t in log.turns if (t.started or t.completed or 0) >= start_ms],
                   [c for c in log.changes if c.ts >= start_ms])
 
 
-def summary(log: bb.Log, scratch: list[str], report_from: int | None = None) -> dict:
+def summary(log: Log, scratch: list[str], report_from: int | None = None) -> dict:
     """The numbers the baseline and the weekly retro report.
 
     A task can start before the reporting window and still be drawing questions

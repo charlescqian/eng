@@ -11,7 +11,8 @@ import json
 import re
 from datetime import date, timedelta
 
-from . import bb, gates, journal, learning, metrics, records, research, visual
+from . import adapters, gates, journal, learning, metrics, records, research, visual
+from .adapters.base import Log
 from .settings import Settings
 
 PROPOSAL = re.compile(r"^## (P-\d+)\b.*?$(.*?)(?=^## |\Z)", re.M | re.S)
@@ -20,12 +21,13 @@ PROPOSAL = re.compile(r"^## (P-\d+)\b.*?$(.*?)(?=^## |\Z)", re.M | re.S)
 HISTORY_DAYS = 70   # how far back to look for the start of a task that is active in the window
 
 
-def measure(settings: Settings, first: date, last: date) -> tuple[dict, bb.Log, list[metrics.Task]]:
+def measure(settings: Settings, first: date, last: date) -> tuple[dict, Log, list[metrics.Task]]:
     """Numbers for [first, last], with tasks traced back to where they began."""
     start, _ = journal.day_bounds(first)
     history, _ = journal.day_bounds(first - timedelta(days=HISTORY_DAYS))
     _, end = journal.day_bounds(last)
-    log = bb.read(settings.bb_db, history, end)
+    adapter = adapters.for_settings(settings)
+    log = adapter.read(history, end)
     task_list = metrics.tasks(log, settings.scratch)
     for task in task_list:
         task.late_questions = [p for p in task.late_questions if p.ts >= start]
@@ -60,11 +62,12 @@ def pack(settings: Settings, last: date) -> dict:
     baseline_path = settings.home / "Metrics" / "baseline.json"
     baseline = json.loads(baseline_path.read_text()) if baseline_path.exists() else None
 
+    adapter = adapters.for_settings(settings)
     evidence = {}
     for name, prompts in metrics.friction(log, task_list).items():
         recent = sorted(prompts, key=lambda p: p.ts, reverse=True)[:6]
         evidence[name] = {"count": len(prompts), "examples": [
-            {"link": bb.message_link(p.thread, p.seq), "day": metrics.local_day(p.ts).isoformat(),
+            {"link": adapter.message_link(p.thread, p.seq), "day": metrics.local_day(p.ts).isoformat(),
              "text": " ".join(p.text.split())[:160]} for p in recent]}
 
     month, _, _ = measure(settings, last - timedelta(days=27), last)
