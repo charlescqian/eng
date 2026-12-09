@@ -1,66 +1,64 @@
 # eng
 
-A personal environment for delegating engineering work to agents and understanding what comes back.
+A platform-agnostic kit for delegating engineering work to coding agents, tracking workstreams, and measuring friction.
+It runs with Python 3.10+ using only the standard library.
 
 ```mermaid
 flowchart LR
-  ask[Task] --> tier{Tier}
-  tier -->|0| ret[Return format]
-  tier -->|1| brief[Brief] --> go((Go-ahead))
-  tier -->|2-3| map[Map when needed] --> brief
-  brief -.-> ch[Challenge]
-  brief -.-> pre[Verifier precheck]
-  go --> impl[Implement] --> ver[Verifier] --> ret
-  ret --> log[(BB event log)] --> retro[Weekly retro] --> prop[Proposals]
-  prop -->|approved| install[Update skills, scripts, or config] --> ask
+  init[bin/eng init] --> cfg[settings.json + vault + agent links]
+  subgraph adapters[Runtime adapters]
+    bb[adapters/bb: BB SQLite + CLI]
+    tmpl[adapters/TEMPLATE: JSON contract + Inbox routing]
+  end
+  adapters --> base[eng/adapters/base.py: 5 dataclasses]
+  base --> core[journal, metrics, retro, track, todo]
+  skills[13 Agent Skills] --> core
+  check[hooks/pre-commit + bin/eng check] --> repo[(Public repo)]
 ```
 
-- `skills/`: ten skills in the Agent Skills format. Agents load installed copies, so nothing here changes behaviour until `bin/eng install --apply` runs.
-- `eng/`: the scripts the skills call. Python standard library only.
-- `templates/`: brief, map, return format, verifier and challenger prompts, proposal.
-- `config.json`: learning toggles (one line each), reading budgets, gate conditions, research ranking parameters.
-- `hooks/pre-commit`: the confidentiality check.
+## What is included
 
-## Set up
+- `skills/`: 13 skills in the Agent Skills format:
+  - **Engineering loop (10):** `eng`, `eng-brief`, `eng-challenge`, `eng-journal`, `eng-map`, `eng-retro`, `eng-return`, `eng-review`, `eng-shepherd`, `eng-verify`.
+  - **Orchestration (2):** `chief-of-staff` (top-level peer router) and `domain-lead` (Layer 0 workstream lead with 3-layer delegation cap).
+  - **Work tracking (1):** `work-tracker` (paired with `bin/eng track` and optional `bin/eng todo`).
+- `eng/`: Python standard-library CLI (`init`, `track`, `todo`, `journal`, `retro`, `metrics`, `verify`, `budget`, `gates`, `learn`, `research`, `show`, `install`, `doctor`, `check`).
+- `adapters/bb/`: Read-only BB event-log and CLI adapter plus `Runtime.md`.
+- `adapters/TEMPLATE/`: Reference `LogAdapter` implementation (`adapter.py`), non-BB Vault `## Inbox` routing guide (`Runtime.md`), and authoring docs (`README.md`).
+- `templates/`: Note and prompt templates for briefs, maps, returns, challengers, verifiers, journals, retros, proposals, and project adapters.
+- `config.json`: Learning toggles, reading budgets, gate conditions, research settings, and disabled-by-default `todo` config.
+- `hooks/pre-commit`: Confidentiality guard that blocks commits containing private terms or IDs.
 
-Use Python 3.10 or newer and Git. Set up BB for event collection, journaling, and retros.
-Choose a local notes directory outside this checkout.
+## Quick start
 
-Create `~/.config/eng/settings.json` using these example values.
-Edit `vault` and `bb_db` to point at your notes and BB database.
-The `ENG_SETTINGS` environment variable can select a different settings file.
-
-```json
-{
-  "vault": "~/Notes",
-  "bb_db": "~/.bb/bb.db",
-  "skills_dir": "~/.agents/skills",
-  "extra_skill_dirs": ["~/.claude/skills", "~/.pi/agent/skills"],
-  "forbidden_terms": "~/.config/eng/forbidden-terms.txt",
-  "scratch_paths": ["/Notes/"]
-}
-```
-
-Create the notes directory if needed.
-Create the forbidden-terms file with at least one term, such as a hostname or name you want the check to catch.
-Use one term per line, with `re:` for a regular expression.
-Keep the lists and settings outside the repo.
-
-From the checkout, run:
+Requirements: Python 3.10+ and Git.
+Run the idempotent initializer to create private settings, starter vault files, and cross-agent skill links:
 
 ```sh
-bin/eng install
-bin/eng install --apply
-cp -i hooks/pre-commit .git/hooks/pre-commit
-bin/eng doctor
+./bin/eng init --runtime bb --agents claude-code,codex,pi --non-interactive
 ```
 
-The first command previews skill changes. The second installs the skills and writes a runner that points to this checkout.
-Rerun the install if you move the checkout or update the skills.
-Use the skill discovery directories for the agents you run.
+For non-BB setups (direct Claude Code, Codex, or Pi CLI usage), select the `generic` runtime:
 
-Add this routing snippet to the instructions your agent already loads.
-Start a new session to pick it up.
+```sh
+./bin/eng init --runtime generic --agents claude-code,codex,pi --non-interactive
+```
+
+What `bin/eng init` creates without overwriting existing files:
+- `~/.config/eng/settings.json` and `~/.config/eng/forbidden-terms.txt` (override with `ENG_SETTINGS` or `--settings`).
+- Starter vault contract in `~/Notes` (override with `--vault`): `Work/Chief of Staff.md`, `Work/Domains/`, `Work/Streams/Active/`, `Work/Untracked.md`, `Engineering/Adapters/Sources.md`, and `Engineering/Adapters/Runtime.md`.
+- All 13 skills installed in `~/.agents/skills` with an executable runner `~/.agents/skills/eng/run`.
+- Starter `~/.agents/AGENTS.md` linked to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.pi/agent/AGENTS.md` (when missing).
+- Skill links in `~/.claude/skills`, `~/.codex/skills`, and `~/.pi/agent/skills` for the agents you selected.
+
+Install the pre-commit confidentiality hook and verify setup:
+
+```sh
+cp -i hooks/pre-commit .git/hooks/pre-commit
+./bin/eng doctor
+```
+
+Add this snippet to your global agent instructions (`~/.agents/AGENTS.md` or equivalent):
 
 ```markdown
 ## Engineering loop
@@ -69,34 +67,37 @@ Before changing code, configuration, or data, load the eng skill.
 For a system walkthrough, use eng-map. Report results with eng-return.
 ```
 
-## Use across projects
+## Runtime adapters and non-BB orchestration
 
-Start a task in the project you want to work on. The same installed skills apply across projects.
-Write any project-specific PR and CI commands in a private adapter using [the adapter template](templates/adapter.md).
-The journal and retro look at the configured BB database across projects.
-For optional additional journal inputs, describe them in `Engineering/Adapters/Sources.md` in the notes folder.
-If you use BB only, record that there.
+Core modules (`eng/journal.py`, `eng/metrics.py`, `eng/retro.py`, `eng/track.py`) depend only on `eng/adapters/base.py`.
+They never import a runtime database directly.
 
-- Ask your agent for a **daily journal** to summarize activity in your notes.
-- Ask it to **run the weekly retro** to compute metrics, scan public research, and propose improvements. You decide which proposals to apply.
-- For scheduled journals in BB, run the `eng-journal` skill from a scheduled agent.
-  Include `nobody at the keyboard` in the prompt so the collector can recognize the run.
-  [The journal health script](automations/journal-health.sh) is an optional BB script automation.
-  Set `VAULT` to your notes path and `MODEL` to a model supported by its configured provider.
+- **BB (`"runtime": "bb"`):** Reads `bb_db` read-only through `adapters/bb/adapter.py` and uses live session routing described in `adapters/bb/Runtime.md`.
+- **Generic (`"runtime": "generic"`):** Runs with zero external runtime dependencies. Chief of Staff routes tasks to `## Inbox` inside `Work/Domains/<Domain>.md`, and Domain Leads delegate ephemeral workers through native subagents.
+- **Custom adapters:** Copy `adapters/TEMPLATE/`, implement `LogAdapter`, and set `"runtime": "your_module:from_settings"` in `settings.json`.
 
-Keep notes, transcripts, runtime settings, and adapters in your private local setup.
-The pre-commit hook checks staged text and paths. Review the files and Git history you plan to share.
+## Tracking and optional to-do refresh
+
+- Run `./bin/eng track` to file streams by status, parse both bulleted and numbered `## Open decisions` in `Work/Domains/*.md`, and render `Work/Now.md`.
+- Run `./bin/eng track --no-write --json` for read-only JSON output.
+- Optional chat-agent tracking stays off unless you configure `"chat_agent": {"name": "...", "note": "..."}` in `settings.json`.
+- Optional `./bin/eng todo` is disabled by default (`config.json` sets `"todo.enabled": false`) and exits `0` as a no-op. Enable it in private `settings.json` with `"todo": {"enabled": true, "model": "<model>", "pr_hosts": [...]}`.
+
+## Common commands
 
 ```sh
-bin/eng status
-bin/eng check
-bin/eng budget brief <note>
-python3 -m unittest discover -s tests
+./bin/eng status
+./bin/eng track --no-write --json
+./bin/eng check
+./bin/eng budget brief <note>
+python3 -m unittest discover -s tests -v
 ```
 
-Two rules are enforced by commands, not by prose in a skill:
+## Enforced rules
 
-- Reading budgets. Every note a skill writes is counted against `config.json` before it is shown. A brief is counted above `## Assumptions`: that part is what has to be read before saying go.
-- Fit before rank in the research scan. `research rank --wide` prints a wide list, the agent judges which items fit a measured friction, and `research rank --fit <urls> --log --shown <urls>` ranks and logs only those. More than three shown is an error.
+- **Reading budgets:** `bin/eng budget` counts note words against `config.json` before showing output to the user.
+- **Structural verifier isolation:** `bin/eng verify prompt` keeps only goal, tier, assumptions, and checks (including nested subheadings) plus the diff.
+- **Fail-closed confidentiality:** `bin/eng check` refuses to pass if `forbidden-terms.txt` is missing or empty.
+- **Fit before rank:** `bin/eng research rank` requires explicit fit selection before logging at most three items.
 
-Metric definitions are in `eng/metrics.py`. The event-log schema is read in `eng/bb.py` and nowhere else. Sources adapted: `docs/ATTRIBUTION.md`.
+Sources adapted are listed in `docs/ATTRIBUTION.md`.

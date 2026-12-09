@@ -5,17 +5,21 @@ description: Independent verification by an agent that did not write the change.
 
 # Verify
 
-The verifier is a separate agent: a fresh subagent or child thread, on a different model where one is available. It is never the implementer, and never a fork of the implementer's thread, because a fork carries the implementer's reasoning with it.
+The verifier is a separate agent: a fresh subagent, child thread, or clean terminal session, on a different model family where available. It is never the implementer, and never a fork of the implementer's thread, because a fork carries the implementer's reasoning.
 
-1. **Build its prompt with the script.** Do not write it by hand and do not add context.
+The orchestrator or approved brief defines the checks — never let the implementer invent its own checklist. Split verification into **Plumbing** (commands, HTTP status, syntax, isolation) and **Data accuracy** (primary-source ground truth, complete API pagination, full unread outputs, and fail-closed error handling where `404` or errors never report `clear` or `resolved`).
+
+For outward-facing dashboards, deprecation inventories, or bulk deletion work, suggest a read-only adversarial verification pass on a cross-family frontier model at maximum reasoning effort (picked from the models available in your harness) before sharing or merging.
+
+1. **Build the prompt with the script.** Do not write it by hand and do not add extra commentary.
    - Before implementation: `~/.agents/skills/eng/run verify prompt --brief <brief.md> --phase precheck --repo <path>`
-   - After: `~/.agents/skills/eng/run verify prompt --brief <brief.md> --phase after --repo <path> --base <ref the work started from>`
-   The script passes on the brief's goal, tier, assumptions and checks, plus the diff. It leaves out the plan and anything the implementer wrote about its own work.
-2. **Send that prompt, unchanged, to the separate agent.** It may read and run; it may not edit.
-3. **Precheck result:** fix every check marked `not ready` in the brief before asking for the go-ahead.
-4. **After result:** record it.
+   - After implementation: `~/.agents/skills/eng/run verify prompt --brief <brief.md> --phase after --repo <path> --base <ref the work started from>`
+   The script passes only the brief's goal, tier, assumptions, and checks, plus the diff. It strips the plan and anything the implementer wrote.
+2. **Send that prompt, unchanged, to the separate agent.** It may read and run commands; it may not edit.
+3. **Precheck result:** fix every check marked `not ready` in the brief before asking for go-ahead.
+4. **After result:** record it with:
    `run verify record --task "<task>" --tier <n> --verdict pass|fail|blocked --note "<one line>"`
-5. **Report** with `eng-return`. The Verified section is the verifier's lines, quoted. On `FAIL` or `BLOCKED`, that is the decision he needs to see first.
+5. **Report** with `eng-return`. Quote the verifier's lines in the Verified section. On `FAIL` or `BLOCKED`, lead with that decision first.
 
-If he later sends back work the verifier passed, record it:
-`run verify sent-back --task "<task>" [--check-gap] --note "<what was wrong>"`. Use `--check-gap` when the brief's checks should have caught it. The gate for parallel implementation counts these.
+If the user later sends back work the verifier passed, record it with:
+`run verify sent-back --task "<task>" [--check-gap] --note "<what was wrong>"`. Use `--check-gap` when the brief's checks should have caught it. The parallel-implementation gate counts these.

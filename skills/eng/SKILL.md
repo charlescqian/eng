@@ -1,25 +1,28 @@
 ---
 name: eng
-description: Start here for any engineering task that will change code, configuration or data, before planning or editing anything. Use when the user says "let's do", "implement", "fix", "build", "migrate", "address these comments", "take this PR stack", hands over a ticket, or asks for a plan. Picks the risk tier and runs the delegation loop (map, brief, challenge, verify, return) at the size that tier needs.
+description: Start here for any engineering task that will change code, configuration or data, before planning or editing anything. Use when the user says "let's do", "implement", "fix", "build", "migrate", "address these comments", "take this PR stack", hands over a ticket, or asks for a plan. Picks the risk tier and runs the delegation loop (map, brief, challenge, verify, shepherd, return) at the size that tier needs.
 ---
 
 # Delegation loop
 
-Run `~/.agents/skills/eng/run status` first. It prints which learning modes are on and any warning to pass on in one line. Paths come from `~/.agents/skills/eng/run where`.
+Run `~/.agents/skills/eng/run status` first. It prints active learning modes and any warning in one line. Get vault paths from `~/.agents/skills/eng/run where`.
 
-1. **Pick the tier** and say it in one line with the reason. He can overrule it.
+1. **Pick the tier** and state it in one line with the reason. The user can overrule it.
 
 | Tier | What it is | What it needs |
 |---|---|---|
 | 0 | Read-only, scratch work, a spike | `eng-return` only |
-| 1 | Reversible, small reach: behind a flag, docs, tests | Two-line brief with one check, then `eng-return` |
-| 2 | Reversible with effort, or wide reach: a stack, a shared interface | `eng-map` if the area is unfamiliar, `eng-brief`, `eng-challenge`, `eng-verify`, teach-back |
-| 3 | Irreversible, costly or outward-facing: deleting data, a migration, a merge, a message to people, an expensive run | Tier 2, plus the pre-flight question, a cheap smoke test first, and his explicit go-ahead |
+| 1 | Reversible, small reach: behind a flag, docs, tests | Two-line brief with one check, `eng-shepherd` if a PR is opened or pushed, then `eng-return` |
+| 2 | Reversible with effort, or wide reach: a stack, a shared interface | `eng-map` if the area is unfamiliar, `eng-brief`, `eng-challenge`, `eng-verify`, `eng-shepherd` if a PR is opened or pushed, teach-back |
+| 3 | Irreversible, costly or outward-facing: deleting data, a migration, a merge, a message to people, an expensive run | Tier 2, plus the pre-flight question, a cheap smoke test first, and explicit go-ahead |
 
-2. **Before his go-ahead, change nothing in the project.** Maps, briefs and scratch files are fine. His questions belong here, not in review, so surface what he will want to know now.
-3. **After the go-ahead**, implement or delegate. Each delegate gets the brief and must report with `eng-return`.
-4. **Tier 2 and above:** the "verified" part of the final report comes from `eng-verify`, never from whoever wrote the change.
+2. **Before go-ahead, change nothing in the project.** Maps, briefs, and scratch files are fine. Surface open questions now instead of in review.
+3. **After go-ahead**, implement or delegate. Give each delegate the brief and require `eng-return`.
+4. **Tier 2 and above:** the Verified section of the final report comes from `eng-verify`, never from the implementer.
+5. **After opening or pushing a PR:** load `eng-shepherd` and wait until all required CI and automated review checks are green (or blocked on a human decision or unfixable failure). Never return early while required checks stay pending. Never merge or reply to people without explicit approval.
 
-Do not add ceremony. A tier 0 or 1 task that gets a full brief has failed the reading budget.
+Write all briefs, maps, reports, and replies in ASD-STE100 (Simplified Technical English): active voice, short sentences (at most 20 words for instructions, 25 for descriptions), one idea per sentence, plain words, and unchanged code identifiers, paths, and commands. Tell delegates to use ASD-STE100 too.
 
-If he skips a learning step, log it with `run learn skip --mode <mode> --why "<his words>"` and carry on without comment.
+Do not add ceremony. A tier 0 or 1 task that gets a full brief fails the reading budget.
+
+If the user skips a learning step, log it with `run learn skip --mode <mode> --why "<their words>"` and continue without comment.
