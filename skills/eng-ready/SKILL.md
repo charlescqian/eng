@@ -1,0 +1,86 @@
+---
+name: eng-ready
+description: Run a read-only pre-review anti-slop gate and produce a 2-Minute Author's Mechanism Brief before pushing a PR or reviewing an open PR or branch. Use automatically before the first push on non-trivial PRs (>= 30 changed non-test lines or any Tier 2/3 PR), or ad-hoc when the user asks for a PR readiness check, anti-slop check, or 2-minute mechanism brief.
+---
+
+# Pre-review anti-slop gate and 2-minute mechanism brief
+
+## Purpose and model
+
+Run this check as a read-only pass on a separate agent.
+Use a separate cross-family frontier model at high or maximum reasoning effort.
+Follow `Engineering/Adapters/Runtime.md` and the workspace policy file for local spawning and model rules.
+Never run this check in the implementer session or in a fork of the implementer session.
+Read the local `git diff` (or target PR diff) plus surrounding repo and zone `AGENTS.md` files.
+Edit nothing.
+
+## When to run
+
+- **Automatic inside the Domain Lead or PR loop:** Run on the local `git diff` before the first push. Run after local tests pass, and alongside or after `eng-verify` on Tier 2 and Tier 3 PRs. Apply to every non-trivial PR (`>= 30` changed non-test lines, or any Tier 2 or Tier 3 PR). Skip trivial Tier 1 diffs (`< 30` changed non-test lines, such as typo or single-flag tweaks) to avoid ceremony. Fix objective slop before pushing to avoid double CI and automated-review cycles.
+- **Standalone (ad-hoc):** Run on any open PR or local branch on demand. Invoke from a Domain Lead, from Chief of Staff (routed to the owning Domain Lead), or from a solo terminal.
+
+## Strict 2-Bucket Contract
+
+Sort every finding into exactly one of two buckets.
+
+### Bucket 1 — Objective Slop (auto-fix silently; never ping the user)
+
+Include only unambiguous, objective defects:
+- Dead code, unused imports or shims, and type-guaranteed unreachable runtime guards.
+- Repo or zone `AGENTS.md` rule violations (file-size caps, prompt-pinning test assertions, prohibited hooks).
+- Duplicate, padded, or out-of-scope tests that pin deferred gaps in unchanged code.
+- Factual PR description drift against `git diff` (stale filenames, wrong counts, wrong scope claims).
+
+**Loop rule:** The Domain Lead (or implementer) fixes all Bucket 1 items locally -> re-runs tests -> pushes once -> runs `eng-shepherd`. Never interrupt the user for Bucket 1 items.
+
+### Bucket 2 — Judgment Calls (never auto-decide; bubble up to the user)
+
+Include only real engineering or product trade-offs:
+- Cost, latency, or scale trade-offs.
+- Cross-team blast radius.
+- Privacy or data-retention choices.
+- Implicit scope or UX decisions made by the implementer.
+
+**Mandatory 3-part schema for every Bucket 2 item (no bare questions allowed):**
+1. **Choice in diff:** State what the code does now vs. the realistic alternative.
+2. **Concrete implications and impact:** State concrete or quantified cost, latency, memory/timeout, blast-radius, or UX impact for each option.
+3. **Recommendation:** State one clear pick with a one-sentence reason.
+
+## 2-Minute Author's Mechanism Brief
+
+Always produce this brief, even when Bucket 1 and Bucket 2 are empty:
+- **How it works:** Write a 3–5 line plain-English summary plus one compact ASCII flow (`trigger -> code path -> observable effect`).
+- **Load-bearing hunks:** List only the 2–3 `file:line` hunks that carry real risk. Skip boilerplate and signatures.
+- **3-line reviewer guide:** Provide a copy-pasteable summary with `What changed`, `Where to look`, and `Verified by`.
+
+## Output format
+
+Keep output compact, crisp, and in ASD-STE100.
+`"No findings in Bucket 1 / Bucket 2"` is a valid result.
+Always include the 2-Minute Author's Mechanism Brief.
+
+```markdown
+## Bucket 1 — Objective Slop
+- <file:line — concrete defect and fix>
+(or: No findings in Bucket 1.)
+
+## Bucket 2 — Judgment Calls
+1. **Choice in diff:** <current code vs. realistic alternative>
+   **Concrete implications and impact:** <quantified or concrete impact of each option>
+   **Recommendation:** <one pick — one-sentence reason>
+(or: No findings in Bucket 2.)
+
+## 2-Minute Author's Mechanism Brief
+### How it works
+<3-5 short plain-English lines>
+
+`trigger -> code path -> observable effect`
+
+### Load-bearing hunks
+- `<file:line>` — <why this hunk carries real risk>
+
+### 3-line reviewer guide
+- **What changed:** <one line>
+- **Where to look:** <2-3 key file:line anchors>
+- **Verified by:** <exact command and result>
+```

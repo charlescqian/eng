@@ -66,6 +66,28 @@ class InitTests(unittest.TestCase):
         self.assertTrue((self.tmp / ".codex" / "AGENTS.md").is_symlink())
         self.assertTrue((self.tmp / ".pi" / "agent" / "AGENTS.md").is_symlink())
 
+    def test_init_installs_eng_ready_across_all_agent_skill_paths(self):
+        init.run(runtime="generic", agents="claude-code,codex,pi", non_interactive=True)
+
+        installed_dir = self.tmp / ".agents" / "skills" / "eng-ready"
+        skill_md = installed_dir / "SKILL.md"
+        self.assertTrue(skill_md.is_file(), f"{skill_md} should exist")
+
+        content = skill_md.read_text(encoding="utf-8")
+        self.assertIn("Bucket 1", content)
+        self.assertIn("Bucket 2", content)
+        self.assertIn("2-Minute", content)
+
+        expected_links = [
+            self.tmp / ".claude" / "skills" / "eng-ready",
+            self.tmp / ".codex" / "skills" / "eng-ready",
+            self.tmp / ".pi" / "agent" / "skills" / "eng-ready",
+        ]
+        for link in expected_links:
+            self.assertTrue(link.is_symlink(), f"{link} should be a symlink")
+            self.assertEqual(link.resolve(), installed_dir.resolve())
+            self.assertTrue((link / "SKILL.md").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

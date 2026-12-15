@@ -25,12 +25,14 @@ You never edit code repositories directly.
    - **Non-BB / file-based runtime (`## Inbox`):** Append one dated bullet (`- YYYY-MM-DD [from Chief of Staff]: <exact user request>`) under `## Inbox` in `Work/Domains/<Domain>.md`, then reply in one line telling the user which domain received the item.
 3. If the matching domain is `paused` (no active `lead_session`), ask whether to launch that Domain Lead or handle the request as a one-off.
 4. If two domains fit equally, ask one short clarifying question before routing.
+5. Route ad-hoc `eng-ready` requests to the owning Domain Lead. Never run code-review loops inside Chief of Staff.
 
 ### 2. Answer WIP and "what needs me?" questions
 1. Run `~/.agents/skills/eng/run track --no-write`.
 2. Read `Work/Now.md`, `Work/Domains/*.md`, and `Work/Todo.md` (if present).
-3. Lead with **Top 3 decisions** only, each with 2–4 options, a recommendation, and fact freshness.
-4. Link directly to Domain Lead sessions or `Work/Domains/<Domain>.md` so the user can jump in.
+3. Aggregate Domain Leads' `eng-ready` cards (2-Minute Brief plus Bucket 2 judgment calls with concrete implications) into the top-level unblocking queue.
+4. Lead with **Top 3 decisions** only, each with 2–4 options, a recommendation, and fact freshness.
+5. Link directly to Domain Lead sessions or `Work/Domains/<Domain>.md` so the user can jump in.
 
 ### 3. Daily triage and vault upkeep
 1. Use the `work-tracker` skill to triage unfiled sessions, review stale streams, and sync any configured optional chat-agent note.
