@@ -1,5 +1,5 @@
 ---
-name: eng-verify
+name: verify
 description: Independent verification by an agent that did not write the change. Use for tier 2 and tier 3 work, twice. Before implementation, to confirm the brief's checks can be run and would catch a wrong result. After implementation, to run them and report pass or fail with output. Also use when the user asks "has anyone else checked this", "verify this independently", "is this really done", or before reporting tier 2+ work as verified.
 ---
 
@@ -19,7 +19,7 @@ For outward-facing dashboards, deprecation inventories, or bulk deletion work, s
 3. **Precheck result:** fix every check marked `not ready` in the brief before asking for go-ahead.
 4. **After result:** record it with:
    `run verify record --task "<task>" --tier <n> --verdict pass|fail|blocked --note "<one line>"`
-5. **Report** with `eng-return`. Quote the verifier's lines in the Verified section. On `FAIL` or `BLOCKED`, lead with that decision first.
+5. **Report** with `return`. Quote the verifier's lines in the Verified section. On `FAIL` or `BLOCKED`, lead with that decision first.
 
 If the user later sends back work the verifier passed, record it with:
 `run verify sent-back --task "<task>" [--check-gap] --note "<what was wrong>"`. Use `--check-gap` when the brief's checks should have caught it. The parallel-implementation gate counts these.

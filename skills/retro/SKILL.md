@@ -1,5 +1,5 @@
 ---
-name: eng-retro
+name: retro
 description: Weekly retro of how the user works with agents, with a research scan. Use when the user says "weekly retro", "run the retro", "what should we improve", "how did this week go", "research scan", or when a weekly automation asks for it. Recomputes the metrics from the transcripts, groups recurring friction, and writes one note with one chart, at most five proposals with evidence, at most three research items, and the gate table.
 ---
 

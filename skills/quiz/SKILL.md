@@ -1,5 +1,5 @@
 ---
-name: eng-review
+name: quiz
 description: Daily spaced review, five minutes at most, of facts from maps, decisions and missed predictions. Use when the user says "review", "quiz me", "what's due", "daily review", or at the start of a working day when the status line reports cards due.
 ---
 

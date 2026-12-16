@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Reframe
 
-Name a fuzzy problem with expert vocabulary and neighboring-field analogies before `eng-map` or `eng-brief`.
+Name a fuzzy problem with expert vocabulary and neighboring-field analogies before `map` or `brief`.
 Read-only: inspect files to ground your analysis, but do not execute the task or change project files.
 
 1. **Start from primary material:** Read the user's actual files, code, and words—never a summary.
@@ -18,4 +18,4 @@ Read-only: inspect files to ground your analysis, but do not execute the task or
    - What the term lets the user ask an agent for.
 4. **Neighboring fields (2–3):** Name 2–3 fields that solved the same problem shape. For each, state what carries over, where the analogy breaks, and which terms return.
 5. **Key omission:** Name one important factor the user left out.
-6. **Rewritten description:** Rewrite the user's problem statement using the new terms so they can feed it straight into `eng-map` or `eng-brief`.
+6. **Rewritten description:** Rewrite the user's problem statement using the new terms so they can feed it straight into `map` or `brief`.

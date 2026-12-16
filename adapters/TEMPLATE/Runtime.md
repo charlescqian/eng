@@ -16,8 +16,8 @@ Without persistent cross-thread messaging, the notes vault carries handoffs betw
 Use your agent harness native subagent or task-delegation mechanism for Layer 2 task workers, challengers, and verifiers:
 
 - Pass the approved brief (or the prompt from `bin/eng verify prompt` / `bin/eng verify challenge`) unchanged.
-- Keep Layer 2 workers scoped to one concrete task and require `eng-return` output.
-- Use a separate model family for `eng-challenge` and `eng-verify` when available in your harness.
+- Keep Layer 2 workers scoped to one concrete task and require `return` output.
+- Use a separate model family for `challenge` and `verify` when available in your harness.
 - If your harness cannot spawn subagents, open a fresh terminal session with no shared conversation history for verification.
 
 ## Tracking and dashboards
@@ -28,7 +28,7 @@ With `"runtime": "generic"`, the tracker skips live thread polling and renders t
 ## Event-log telemetry (optional)
 
 By default, `"runtime": "generic"` uses a no-op event log.
-To enable automated `eng-journal` and `eng-retro` metrics from your agent transcripts, implement a `LogAdapter` using `adapters/TEMPLATE/adapter.py` and point `settings.json` at it.
+To enable automated `journal` and `retro` metrics from your agent transcripts, implement a `LogAdapter` using `adapters/TEMPLATE/adapter.py` and point `settings.json` at it.
 
 ## Visuals
 

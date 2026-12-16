@@ -32,7 +32,7 @@ STARTER_AGENTS_MD = """# Agent instructions
 ## Engineering loop
 
 Before changing code, configuration, or data, load the `eng` skill.
-For a system walkthrough, use `eng-map`. Report results with `eng-return`.
+For a system walkthrough, use `map`. Report results with `return`.
 
 ## Writing style (ASD-STE100)
 
@@ -85,7 +85,7 @@ List one-off session or thread IDs here to exclude them from the unfiled list.
 
 STARTER_SOURCES = """# Sources
 
-Where `eng-journal` and `eng-retro` read and write. Machine-specific, so this file lives in your vault.
+Where `journal` and `retro` read and write. Machine-specific, so this file lives in your vault.
 
 | Source | Where | Rule |
 |---|---|---|

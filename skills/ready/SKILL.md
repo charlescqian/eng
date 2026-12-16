@@ -1,5 +1,5 @@
 ---
-name: eng-ready
+name: ready
 description: Run a read-only pre-review anti-slop gate and produce a 2-Minute Author's Mechanism Brief before pushing a PR or reviewing an open PR or branch. Use automatically before the first push on non-trivial PRs (>= 30 changed non-test lines, any Tier 2/3 PR, or any diff touching shared specs, manifests, CI/publish pipelines, schemas, migrations, or cross-service contracts), or ad-hoc when the user asks for a PR readiness check, anti-slop check, or 2-minute mechanism brief.
 ---
 
@@ -16,7 +16,7 @@ Edit nothing.
 
 ## When to run
 
-- **Automatic inside the Domain Lead or PR loop:** Run on the local `git diff` before the first push. Run after local tests pass, and alongside or after `eng-verify` on Tier 2 and Tier 3 PRs. Apply to every non-trivial PR (`>= 30` changed non-test lines, or any Tier 2 or Tier 3 PR). Also apply to any diff touching shared specs, manifests, CI or publish pipelines, schemas, migrations, or cross-service contracts, even if `< 30` non-test lines changed. Skip only trivial Tier 1 diffs (`< 30` changed non-test lines outside those files, such as typo or single-flag tweaks) to avoid ceremony. Fix objective slop before pushing to avoid double CI and automated-review cycles.
+- **Automatic inside the Domain Lead or PR loop:** Run on the local `git diff` before the first push. Run after local tests pass, and alongside or after `verify` on Tier 2 and Tier 3 PRs. Apply to every non-trivial PR (`>= 30` changed non-test lines, or any Tier 2 or Tier 3 PR). Also apply to any diff touching shared specs, manifests, CI or publish pipelines, schemas, migrations, or cross-service contracts, even if `< 30` non-test lines changed. Skip only trivial Tier 1 diffs (`< 30` changed non-test lines outside those files, such as typo or single-flag tweaks) to avoid ceremony. Fix objective slop before pushing to avoid double CI and automated-review cycles.
 - **Standalone (ad-hoc):** Run on any open PR or local branch on demand. Invoke from a Domain Lead, from Chief of Staff (routed to the owning Domain Lead), or from a solo terminal.
 
 ## Verify review inputs first
@@ -39,7 +39,7 @@ Include only unambiguous, objective defects:
 - Duplicate, padded, or out-of-scope tests that pin deferred gaps in unchanged code.
 - Factual PR description drift against `git diff` (stale filenames, wrong counts, wrong scope claims).
 
-**Loop rule:** The Domain Lead (or implementer) fixes all Bucket 1 items locally -> re-runs tests -> pushes once -> runs `eng-shepherd`. Never interrupt the user for Bucket 1 items.
+**Loop rule:** The Domain Lead (or implementer) fixes all Bucket 1 items locally -> re-runs tests -> pushes once -> runs `shepherd`. Never interrupt the user for Bucket 1 items.
 
 ### Bucket 2 — Judgment Calls (never auto-decide; bubble up to the user)
 

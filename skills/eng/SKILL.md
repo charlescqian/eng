@@ -7,22 +7,22 @@ description: Start here for any engineering task that will change code, configur
 
 Run `~/.agents/skills/eng/run status` first. It prints active learning modes and any warning in one line. Get vault paths from `~/.agents/skills/eng/run where`.
 
-0. **Prompt check (Tier 2/3, open-ended, optimization, or fuzzy requests only):** Before picking a tier or drafting a brief, offer one line: *"This looks open-ended or optimization-heavy — want to run `sharpen` (deepen the goal/bounds) or `reframe` (name the problem) first, or go straight to `eng-brief`?"* Never ask on clear Tier 1 fixes, typos, or concrete PR comments. If the user says skip, proceed immediately.
+0. **Prompt check (Tier 2/3, open-ended, optimization, or fuzzy requests only):** Before picking a tier or drafting a brief, offer one line: *"This looks open-ended or optimization-heavy — want to run `sharpen` (deepen the goal/bounds) or `reframe` (name the problem) first, or go straight to `brief`?"* Never ask on clear Tier 1 fixes, typos, or concrete PR comments. If the user says skip, proceed immediately.
 
 1. **Pick the tier** and state it in one line with the reason. The user can overrule it.
 
 | Tier | What it is | What it needs |
 |---|---|---|
-| 0 | Read-only, scratch work, a spike | `eng-return` only |
-| 1 | Reversible, small reach: behind a flag, docs, tests | Two-line brief with one check, `eng-ready` before the first push if `>= 30` non-test lines changed or touching shared specs, manifests, CI/publish pipelines, schemas, migrations, or cross-service contracts, `eng-shepherd` if a PR is opened or pushed, then `eng-return` |
-| 2 | Reversible with effort, or wide reach: a stack, a shared interface | `eng-map` if the area is unfamiliar, `eng-brief`, `eng-challenge`, `eng-verify`, `eng-ready` before the first push, `eng-shepherd` if a PR is opened or pushed, teach-back |
+| 0 | Read-only, scratch work, a spike | `return` only |
+| 1 | Reversible, small reach: behind a flag, docs, tests | Two-line brief with one check, `ready` before the first push if `>= 30` non-test lines changed or touching shared specs, manifests, CI/publish pipelines, schemas, migrations, or cross-service contracts, `shepherd` if a PR is opened or pushed, then `return` |
+| 2 | Reversible with effort, or wide reach: a stack, a shared interface | `map` if the area is unfamiliar, `brief`, `challenge`, `verify`, `ready` before the first push, `shepherd` if a PR is opened or pushed, teach-back |
 | 3 | Irreversible, costly or outward-facing: deleting data, a migration, a merge, a message to people, an expensive run | Tier 2, plus the pre-flight question, a cheap smoke test first, and explicit go-ahead |
 
 2. **Before go-ahead, change nothing in the project.** Maps, briefs, and scratch files are fine. Surface open questions now instead of in review.
-3. **After go-ahead**, implement or delegate. Give each delegate the brief and require `eng-return`.
-4. **Tier 2 and above:** the Verified section of the final report comes from `eng-verify`, never from the implementer.
-5. **Before the first push on a non-trivial PR:** run `eng-ready` on the local `git diff` after tests pass. Apply it to PRs with `>= 30` changed non-test lines, any Tier 2 or Tier 3 PR, or any diff touching shared specs, manifests, CI/publish pipelines, schemas, migrations, or cross-service contracts (even if `< 30` lines). Skip only trivial Tier 1 diffs (`< 30` changed non-test lines outside those files). Fix all Bucket 1 objective slop locally, re-run tests, and push once.
-6. **After opening or pushing a PR:** load `eng-shepherd` and wait until all required CI and automated review checks are green (or blocked on a human decision or unfixable failure). Never return early while required checks stay pending. Never merge or reply to people without explicit approval.
+3. **After go-ahead**, implement or delegate. Give each delegate the brief and require `return`.
+4. **Tier 2 and above:** the Verified section of the final report comes from `verify`, never from the implementer.
+5. **Before the first push on a non-trivial PR:** run `ready` on the local `git diff` after tests pass. Apply it to PRs with `>= 30` changed non-test lines, any Tier 2 or Tier 3 PR, or any diff touching shared specs, manifests, CI/publish pipelines, schemas, migrations, or cross-service contracts (even if `< 30` lines). Skip only trivial Tier 1 diffs (`< 30` changed non-test lines outside those files). Fix all Bucket 1 objective slop locally, re-run tests, and push once.
+6. **After opening or pushing a PR:** load `shepherd` and wait until all required CI and automated review checks are green (or blocked on a human decision or unfixable failure). Never return early while required checks stay pending. Never merge or reply to people without explicit approval.
 
 Write all briefs, maps, reports, and replies in ASD-STE100 (Simplified Technical English): active voice, short sentences (at most 20 words for instructions, 25 for descriptions), one idea per sentence, plain words, and unchanged code identifiers, paths, and commands. Tell delegates to use ASD-STE100 too.
 

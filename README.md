@@ -12,14 +12,14 @@ flowchart LR
   end
   adapters --> base[eng/adapters/base.py: 5 dataclasses]
   base --> core[journal, metrics, retro, track, todo]
-  skills[14 Agent Skills] --> core
+  skills[16 Agent Skills] --> core
   check[hooks/pre-commit + bin/eng check] --> repo[(Public repo)]
 ```
 
 ## What is included
 
-- `skills/`: 14 skills in the Agent Skills format:
-  - **Engineering loop (11):** `eng`, `eng-brief`, `eng-challenge`, `eng-journal`, `eng-map`, `eng-ready`, `eng-retro`, `eng-return`, `eng-review`, `eng-shepherd`, `eng-verify`.
+- `skills/`: 16 skills in the Agent Skills format:
+  - **Engineering loop (13):** `eng`, `brief`, `challenge`, `journal`, `map`, `quiz`, `ready`, `reframe`, `retro`, `return`, `sharpen`, `shepherd`, `verify`.
   - **Orchestration (2):** `chief-of-staff` (top-level peer router) and `domain-lead` (Layer 0 workstream lead with 3-layer delegation cap).
   - **Work tracking (1):** `work-tracker` (paired with `bin/eng track` and optional `bin/eng todo`).
 - `eng/`: Python standard-library CLI (`init`, `track`, `todo`, `journal`, `retro`, `metrics`, `verify`, `budget`, `gates`, `learn`, `research`, `show`, `install`, `doctor`, `check`).
@@ -47,7 +47,7 @@ For non-BB setups (direct Claude Code, Codex, or Pi CLI usage), select the `gene
 What `bin/eng init` creates without overwriting existing files:
 - `~/.config/eng/settings.json` and `~/.config/eng/forbidden-terms.txt` (override with `ENG_SETTINGS` or `--settings`).
 - Starter vault contract in `~/Notes` (override with `--vault`): `Work/Chief of Staff.md`, `Work/Domains/`, `Work/Streams/Active/`, `Work/Untracked.md`, `Engineering/Adapters/Sources.md`, and `Engineering/Adapters/Runtime.md`.
-- All 14 skills installed in `~/.agents/skills` with an executable runner `~/.agents/skills/eng/run`.
+- All 16 skills installed in `~/.agents/skills` with an executable runner `~/.agents/skills/eng/run`.
 - Starter `~/.agents/AGENTS.md` linked to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.pi/agent/AGENTS.md` (when missing).
 - Skill links in `~/.claude/skills`, `~/.codex/skills`, and `~/.pi/agent/skills` for the agents you selected.
 
@@ -64,7 +64,7 @@ Add this snippet to your global agent instructions (`~/.agents/AGENTS.md` or equ
 ## Engineering loop
 
 Before changing code, configuration, or data, load the eng skill.
-For a system walkthrough, use eng-map. Report results with eng-return.
+For a system walkthrough, use map. Report results with return.
 ```
 
 ## Runtime adapters and non-BB orchestration

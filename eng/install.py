@@ -19,6 +19,37 @@ RUNNER = """#!/bin/sh
 ENG_SETTINGS="{settings}" exec python3 "{repo}/bin/eng" "$@"
 """
 
+LEGACY_SKILL_NAMES = (
+    "eng-map",
+    "eng-brief",
+    "eng-challenge",
+    "eng-verify",
+    "eng-ready",
+    "eng-shepherd",
+    "eng-return",
+    "eng-journal",
+    "eng-retro",
+    "eng-review",
+)
+
+
+def _prune_legacy(settings: Settings, skills_root: Path) -> None:
+    """Remove renamed eng-* skill installs and symlinks without touching unrelated directories."""
+    for legacy in LEGACY_SKILL_NAMES:
+        target = settings.skills_dir / legacy
+        if target.is_symlink():
+            target.unlink()
+        elif target.is_dir() and (target / "SKILL.md").is_file():
+            shutil.rmtree(target)
+    for extra in settings.private.get("extra_skill_dirs", []):
+        extra_dir = Path(extra).expanduser()
+        if extra_dir.exists() and extra_dir.resolve() == skills_root:
+            continue
+        for legacy in LEGACY_SKILL_NAMES:
+            link = extra_dir / legacy
+            if link.is_symlink():
+                link.unlink()
+
 
 def _files(root: Path) -> list[Path]:
     return sorted(p.relative_to(root) for p in root.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
@@ -65,6 +96,7 @@ def apply(settings: Settings) -> list[dict]:
             if not link.exists() and not link.is_symlink():
                 link.parent.mkdir(parents=True, exist_ok=True)
                 link.symlink_to(row["target"])
+    _prune_legacy(settings, skills_root)
     return plan(settings)
 
 

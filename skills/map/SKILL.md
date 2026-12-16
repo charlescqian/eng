@@ -1,5 +1,5 @@
 ---
-name: eng-map
+name: map
 description: Map an area of code or a system before working in it. Use when the user is about to change, review or plan work in code they have not touched recently, or says "catch me up", "how does this work", "walk me through", "explain this PR", "explain this stack", "I don't understand", "what is this", "onboard me". Returns one diagram, five to ten load-bearing facts with file references, a glossary and open questions, saved to the vault and reused next time.
 ---
 

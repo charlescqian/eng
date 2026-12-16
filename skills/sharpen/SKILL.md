@@ -19,6 +19,6 @@ Answer four checks before rewriting:
 Then rewrite the prompt to ask for exactly that:
 - Flag which empirical fork needs a cheap probe or prototype first.
 - Leave product and preference choices to the user.
-- Keep execution aligned with `eng-brief` and **Ship incrementally**: widen the question, keep the shipped step small and reversible.
+- Keep execution aligned with `brief` and **Ship incrementally**: widen the question, keep the shipped step small and reversible.
 
 Output only the four short check answers and the rewritten prompt.

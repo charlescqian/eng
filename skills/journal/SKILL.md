@@ -1,5 +1,5 @@
 ---
-name: eng-journal
+name: journal
 description: Write the daily work journal from every agent's activity, and the weekly and monthly summaries. Use when the user says "daily journal", "end of day", "daily check-in", "what did I do today", "weekly summary", "monthly summary", when an end-of-day automation asks for it, or when the status line reports a missed journal day.
 ---
 

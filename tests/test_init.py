@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from eng import init
+from eng import init, install
 
 
 class InitTests(unittest.TestCase):
@@ -66,27 +66,107 @@ class InitTests(unittest.TestCase):
         self.assertTrue((self.tmp / ".codex" / "AGENTS.md").is_symlink())
         self.assertTrue((self.tmp / ".pi" / "agent" / "AGENTS.md").is_symlink())
 
-    def test_init_installs_eng_ready_across_all_agent_skill_paths(self):
+    def test_init_installs_all_16_skills_across_all_agent_skill_paths(self):
+        result = init.run(runtime="generic", agents="claude-code,codex,pi", non_interactive=True)
+        expected_skills = [
+            "brief",
+            "challenge",
+            "chief-of-staff",
+            "domain-lead",
+            "eng",
+            "journal",
+            "map",
+            "quiz",
+            "ready",
+            "reframe",
+            "retro",
+            "return",
+            "sharpen",
+            "shepherd",
+            "verify",
+            "work-tracker",
+        ]
+        self.assertEqual(result["skills_installed"], 16)
+
+        agents_skills = self.tmp / ".agents" / "skills"
+        for name in expected_skills:
+            installed_dir = agents_skills / name
+            skill_md = installed_dir / "SKILL.md"
+            self.assertTrue(skill_md.is_file(), f"{skill_md} should exist")
+            for extra_root in (
+                self.tmp / ".claude" / "skills",
+                self.tmp / ".codex" / "skills",
+                self.tmp / ".pi" / "agent" / "skills",
+            ):
+                link = extra_root / name
+                self.assertTrue(link.is_symlink(), f"{link} should be a symlink")
+                self.assertEqual(link.resolve(), installed_dir.resolve())
+                self.assertTrue((link / "SKILL.md").is_file())
+
+        ready_content = (agents_skills / "ready" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Bucket 1", ready_content)
+        self.assertIn("Bucket 2", ready_content)
+        self.assertIn("2-Minute", ready_content)
+        self.assertIn("Review incomplete", ready_content)
+
+    def test_install_apply_prunes_legacy_skills_and_preserves_unrelated_dirs(self):
+        skills_dir = self.tmp / ".agents" / "skills"
+        extra_dirs = [
+            self.tmp / ".claude" / "skills",
+            self.tmp / ".codex" / "skills",
+            self.tmp / ".pi" / "agent" / "skills",
+        ]
+        skills_dir.mkdir(parents=True, exist_ok=True)
+        for extra in extra_dirs:
+            extra.mkdir(parents=True, exist_ok=True)
+
+        # Create installed legacy skill dirs (with SKILL.md) and symlinks across extra_skill_dirs.
+        for legacy in install.LEGACY_SKILL_NAMES:
+            legacy_dir = skills_dir / legacy
+            legacy_dir.mkdir(parents=True, exist_ok=True)
+            (legacy_dir / "SKILL.md").write_text(f"---\nname: {legacy}\n---\n", encoding="utf-8")
+            for extra in extra_dirs:
+                (extra / legacy).symlink_to(legacy_dir)
+
+        # Also plant an unrelated user directory (no SKILL.md) in skills_dir and a real dir in codex.
+        unrelated_skills_dir = skills_dir / "custom-user-dir"
+        unrelated_skills_dir.mkdir(parents=True, exist_ok=True)
+        (unrelated_skills_dir / "notes.txt").write_text("keep me\n", encoding="utf-8")
+
+        real_extra_legacy = install.LEGACY_SKILL_NAMES[1]
+        real_extra_dir = self.tmp / ".codex" / "skills" / real_extra_legacy
+        real_extra_dir.unlink()
+        real_extra_dir.mkdir(parents=True, exist_ok=True)
+        (real_extra_dir / "notes.txt").write_text("keep user dir\n", encoding="utf-8")
+
+        # Also replace one legacy dir in skills_dir with an unrelated dir lacking SKILL.md.
+        non_skill_legacy_name = install.LEGACY_SKILL_NAMES[0]
+        non_skill_legacy = skills_dir / non_skill_legacy_name
+        (non_skill_legacy / "SKILL.md").unlink()
+        (non_skill_legacy / "notes.txt").write_text("not a skill\n", encoding="utf-8")
+
         init.run(runtime="generic", agents="claude-code,codex,pi", non_interactive=True)
 
-        installed_dir = self.tmp / ".agents" / "skills" / "eng-ready"
-        skill_md = installed_dir / "SKILL.md"
-        self.assertTrue(skill_md.is_file(), f"{skill_md} should exist")
+        # All legacy dirs that had SKILL.md are removed; non-skill dirs are preserved.
+        for legacy in install.LEGACY_SKILL_NAMES:
+            target = skills_dir / legacy
+            if legacy == non_skill_legacy_name:
+                self.assertTrue((target / "notes.txt").is_file())
+            else:
+                self.assertFalse(target.exists(), f"legacy {target} should be pruned")
+                self.assertFalse(target.is_symlink(), f"legacy symlink {target} should be pruned")
 
-        content = skill_md.read_text(encoding="utf-8")
-        self.assertIn("Bucket 1", content)
-        self.assertIn("Bucket 2", content)
-        self.assertIn("2-Minute", content)
+        # All legacy symlinks in extra dirs are removed; real user dir is preserved.
+        for extra in extra_dirs:
+            for legacy in install.LEGACY_SKILL_NAMES:
+                link = extra / legacy
+                if extra == self.tmp / ".codex" / "skills" and legacy == real_extra_legacy:
+                    self.assertTrue((link / "notes.txt").is_file())
+                else:
+                    self.assertFalse(link.exists(), f"legacy {link} should be pruned")
+                    self.assertFalse(link.is_symlink(), f"legacy symlink {link} should be pruned")
 
-        expected_links = [
-            self.tmp / ".claude" / "skills" / "eng-ready",
-            self.tmp / ".codex" / "skills" / "eng-ready",
-            self.tmp / ".pi" / "agent" / "skills" / "eng-ready",
-        ]
-        for link in expected_links:
-            self.assertTrue(link.is_symlink(), f"{link} should be a symlink")
-            self.assertEqual(link.resolve(), installed_dir.resolve())
-            self.assertTrue((link / "SKILL.md").is_file())
+        self.assertTrue((unrelated_skills_dir / "notes.txt").is_file())
 
 
 if __name__ == "__main__":

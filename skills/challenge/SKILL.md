@@ -1,5 +1,5 @@
 ---
-name: eng-challenge
+name: challenge
 description: A separate agent attacks the premise of a plan before any code is written and proposes the simplest alternative. Use for tier 2 and tier 3 briefs, and when the user says "is this the right approach", "this seems fragile", "this feels heavy handed", "is there a simpler way", "poke holes in this", or hesitates over a design.
 ---
 

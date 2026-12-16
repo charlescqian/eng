@@ -46,14 +46,14 @@ Keep human-facing orchestration at **3 layers max**:
 - Instruct every L1 and L2 child to:
   1. Follow the `eng` skill for code, config, or data changes.
   2. Apply the workspace policy file's model, reasoning, and compaction rules to any descendant it spawns.
-  3. Attach short-lived cross-family `eng-challenge` and `eng-verify` helpers at maximum reasoning effort. For Tier 2+ work, the Domain Lead or approved brief defines checks split into **Plumbing** and **Data accuracy** — never let the implementer invent its own checklist.
+  3. Attach short-lived cross-family `challenge` and `verify` helpers at maximum reasoning effort. For Tier 2+ work, the Domain Lead or approved brief defines checks split into **Plumbing** and **Data accuracy** — never let the implementer invent its own checklist.
   4. Ban silent output truncation (`head`, slicing, partial API pages), proxy dead-code checks (commit recency, stale local checkouts), and fail-open status checks (`404`/errors mapped to `clear`). Require primary-source verification (`git grep`/AST, live runtime queries, full pagination).
   5. Checkpoint its stream note in `Work/Streams/Active/` with `domain: <your-slug>`.
-  6. Run `eng-ready` before the first push on non-trivial PRs (`>= 30` changed non-test lines or Tier 2/3) and on any diff touching shared specs, manifests, CI/publish pipelines, schemas, migrations, or cross-service contracts (even if `< 30` lines). Skip only trivial Tier 1 diffs (`< 30` non-test lines outside those files). Fix Bucket 1 slop locally, re-run tests, push once, and run `eng-shepherd` until required checks pass. Never merge without approval.
-  7. Report back using `eng-return` only on milestones, blockers, or decisions.
+  6. Run `ready` before the first push on non-trivial PRs (`>= 30` changed non-test lines or Tier 2/3) and on any diff touching shared specs, manifests, CI/publish pipelines, schemas, migrations, or cross-service contracts (even if `< 30` lines). Skip only trivial Tier 1 diffs (`< 30` non-test lines outside those files). Fix Bucket 1 slop locally, re-run tests, push once, and run `shepherd` until required checks pass. Never merge without approval.
+  7. Report back using `return` only on milestones, blockers, or decisions.
 
-### PR readiness gate (`eng-ready`) and worker self-check
-- **Domain Lead PR loop:** Run `eng-ready` on the local `git diff` before the first push on non-trivial PRs (`>= 30` non-test lines or Tier 2/3) and on any diff touching shared specs, manifests, CI/publish pipelines, schemas, migrations, or cross-service contracts (even if `< 30` lines). Use a separate cross-family frontier model at high or maximum reasoning effort. Fix Bucket 1 items locally without pinging the user, re-run tests, push once, and run `eng-shepherd`.
+### PR readiness gate (`ready`) and worker self-check
+- **Domain Lead PR loop:** Run `ready` on the local `git diff` before the first push on non-trivial PRs (`>= 30` non-test lines or Tier 2/3) and on any diff touching shared specs, manifests, CI/publish pipelines, schemas, migrations, or cross-service contracts (even if `< 30` lines). Use a separate cross-family frontier model at high or maximum reasoning effort. Fix Bucket 1 items locally without pinging the user, re-run tests, push once, and run `shepherd`.
 - **Vault handoff:** Record Bucket 2 judgment calls and the 2-Minute Author's Mechanism Brief in `Work/Domains/<Domain>.md`. Include the 3-part schema (Choice in diff, Concrete implications and impact, Recommendation) so Chief of Staff surfaces clean, decision-ready items.
 - **L2 worker pre-exit self-check** (run before returning to the Domain Lead):
   1. Check repo and zone `AGENTS.md` rules.

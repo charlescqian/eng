@@ -20,4 +20,4 @@ fi
 bb thread spawn --project "$BB_PROJECT_ID" --provider claude-code --model "$MODEL" \
   --environment "$VAULT" --permission-mode auto \
   --title "Journal back-fill: $days" \
-  --prompt "Use the eng-journal skill for each of these missed days, oldest first: $days. This is a scheduled run with nobody at the keyboard: write and stamp every day listed without asking."
+  --prompt "Use the journal skill for each of these missed days, oldest first: $days. This is a scheduled run with nobody at the keyboard: write and stamp every day listed without asking."

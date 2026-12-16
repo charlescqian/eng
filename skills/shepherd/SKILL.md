@@ -1,5 +1,5 @@
 ---
-name: eng-shepherd
+name: shepherd
 description: Look after the user's open pull request or PR stack until all required CI and automated review checks are green so they do not have to ask. Use automatically after opening or pushing any PR in the `eng` loop, when the user says "trigger CI", "did CI pass", "rebase the stack", "restack", "check my PRs", "any new review comments", "what needs me on my PRs", "babysit this stack", or when a scheduled check asks for it. Does the safe, reversible chores itself and returns one digest of what needs the user.
 ---
 

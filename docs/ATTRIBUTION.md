@@ -8,11 +8,11 @@ https://github.com/cursor/plugins/tree/main/pstack
 
 | Idea in pstack | Where it is used here |
 |---|---|
-| `correct`: fix each class of mistake at the highest level that works; prose rules come last because nothing fails when an agent skips them | `skills/eng-retro` step 3, `templates/proposal.md` (`level`) |
-| Shipping playbook: only a verdict from an agent that did not write the code counts | `skills/eng-verify`, `eng/verify.py` |
+| `correct`: fix each class of mistake at the highest level that works; prose rules come last because nothing fails when an agent skips them | `skills/retro` step 3, `templates/proposal.md` (`level`) |
+| Shipping playbook: only a verdict from an agent that did not write the code counts | `skills/verify`, `eng/verify.py` |
 | `interrogate`: "no findings" is a valid result; report, do not fix | `templates/verifier-after.md`, `templates/challenger.md` |
-| Reply rules: give each claim its evidence or a label (measured, inferred, guess); never hand the human a check you could run | `templates/return.md`, `skills/eng-return` |
-| `swarm`: every brief stands alone; no raw worker dumps | `skills/eng-map` step 3 |
+| Reply rules: give each claim its evidence or a label (measured, inferred, guess); never hand the human a check you could run | `templates/return.md`, `skills/return` |
+| `swarm`: every brief stands alone; no raw worker dumps | `skills/map` step 3 |
 | `sharpen`: deepen a prompt with practitioner cuts, raw primary material, exact methods, and an external proof check before execution | `skills/sharpen` |
 | `reframe`: map fuzzy problem descriptions to expert vocabulary, verified references, and neighboring-field analogies | `skills/reframe` |
 
