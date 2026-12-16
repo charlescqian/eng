@@ -1,6 +1,6 @@
 ---
 name: eng-ready
-description: Run a read-only pre-review anti-slop gate and produce a 2-Minute Author's Mechanism Brief before pushing a PR or reviewing an open PR or branch. Use automatically before the first push on non-trivial PRs (>= 30 changed non-test lines or any Tier 2/3 PR), or ad-hoc when the user asks for a PR readiness check, anti-slop check, or 2-minute mechanism brief.
+description: Run a read-only pre-review anti-slop gate and produce a 2-Minute Author's Mechanism Brief before pushing a PR or reviewing an open PR or branch. Use automatically before the first push on non-trivial PRs (>= 30 changed non-test lines, any Tier 2/3 PR, or any diff touching shared specs, manifests, CI/publish pipelines, schemas, migrations, or cross-service contracts), or ad-hoc when the user asks for a PR readiness check, anti-slop check, or 2-minute mechanism brief.
 ---
 
 # Pre-review anti-slop gate and 2-minute mechanism brief
@@ -16,7 +16,7 @@ Edit nothing.
 
 ## When to run
 
-- **Automatic inside the Domain Lead or PR loop:** Run on the local `git diff` before the first push. Run after local tests pass, and alongside or after `eng-verify` on Tier 2 and Tier 3 PRs. Apply to every non-trivial PR (`>= 30` changed non-test lines, or any Tier 2 or Tier 3 PR). Skip trivial Tier 1 diffs (`< 30` changed non-test lines, such as typo or single-flag tweaks) to avoid ceremony. Fix objective slop before pushing to avoid double CI and automated-review cycles.
+- **Automatic inside the Domain Lead or PR loop:** Run on the local `git diff` before the first push. Run after local tests pass, and alongside or after `eng-verify` on Tier 2 and Tier 3 PRs. Apply to every non-trivial PR (`>= 30` changed non-test lines, or any Tier 2 or Tier 3 PR). Also apply to any diff touching shared specs, manifests, CI or publish pipelines, schemas, migrations, or cross-service contracts, even if `< 30` non-test lines changed. Skip only trivial Tier 1 diffs (`< 30` changed non-test lines outside those files, such as typo or single-flag tweaks) to avoid ceremony. Fix objective slop before pushing to avoid double CI and automated-review cycles.
 - **Standalone (ad-hoc):** Run on any open PR or local branch on demand. Invoke from a Domain Lead, from Chief of Staff (routed to the owning Domain Lead), or from a solo terminal.
 
 ## Strict 2-Bucket Contract
@@ -45,6 +45,22 @@ Include only real engineering or product trade-offs:
 1. **Choice in diff:** State what the code does now vs. the realistic alternative.
 2. **Concrete implications and impact:** State concrete or quantified cost, latency, memory/timeout, blast-radius, or UX impact for each option.
 3. **Recommendation:** State one clear pick with a one-sentence reason.
+
+### Shippability and post-merge disruption pass
+
+Run this pass whenever a diff touches shared specs, manifests, CI or publish pipelines, schemas, migrations, or cross-service contracts.
+Run it even when production runtime code does not change.
+
+Answer one question: *what breaks, freezes, or degrades the moment this merges to main?*
+Trace actual consumers and pipelines for three disruption classes:
+- **Release and CI freezes:** Check publish blocks, conformance guards, and downstream checks. Flag merging when it freezes releases, deploys, or required CI for other packages or services without an immediate unblocking follow-up.
+- **Deploy and rollout order:** Check live readers, writers, migrations, schemas, and feature flags. Flag merging when it breaks a live caller or relies on an unlanded prerequisite deploy, backfill, or config change.
+- **Shared-contract breakage:** Check external consumers of modified specs, manifests, protos, or wire formats. Flag merging when it leaves other packages broken or frozen with only backlog work behind it.
+
+Surface every verified concrete post-merge disruption as a blocking Bucket 2 item using the mandatory 3-part schema.
+Judge concrete post-merge disruption only.
+Never block a clean, non-disruptive PR solely because another team owns the zone.
+Mandatory team sign-off belongs in repository or automated review policies.
 
 ## 2-Minute Author's Mechanism Brief
 
