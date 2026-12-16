@@ -19,6 +19,14 @@ Edit nothing.
 - **Automatic inside the Domain Lead or PR loop:** Run on the local `git diff` before the first push. Run after local tests pass, and alongside or after `eng-verify` on Tier 2 and Tier 3 PRs. Apply to every non-trivial PR (`>= 30` changed non-test lines, or any Tier 2 or Tier 3 PR). Also apply to any diff touching shared specs, manifests, CI or publish pipelines, schemas, migrations, or cross-service contracts, even if `< 30` non-test lines changed. Skip only trivial Tier 1 diffs (`< 30` changed non-test lines outside those files, such as typo or single-flag tweaks) to avoid ceremony. Fix objective slop before pushing to avoid double CI and automated-review cycles.
 - **Standalone (ad-hoc):** Run on any open PR or local branch on demand. Invoke from a Domain Lead, from Chief of Staff (routed to the owning Domain Lead), or from a solo terminal.
 
+## Verify review inputs first
+
+Confirm the exact review target before sizing the change or reviewing code:
+- Pin the base or parent ref, head ref, and changed file set.
+- Compare committed branch changes against the actual base or parent (`git diff <base>...<head>`), not bare `git diff` on a clean working tree.
+- Include staged, unstaged, or untracked files only when the user intends to review uncommitted work.
+- If diff inputs are missing, empty, or contradict claimed changes, recover the intended diff or report `Review incomplete` with the missing inputs. Never treat an empty or missing diff as a clean pass.
+
 ## Strict 2-Bucket Contract
 
 Sort every finding into exactly one of two buckets.

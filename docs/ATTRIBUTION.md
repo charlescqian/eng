@@ -13,6 +13,8 @@ https://github.com/cursor/plugins/tree/main/pstack
 | `interrogate`: "no findings" is a valid result; report, do not fix | `templates/verifier-after.md`, `templates/challenger.md` |
 | Reply rules: give each claim its evidence or a label (measured, inferred, guess); never hand the human a check you could run | `templates/return.md`, `skills/eng-return` |
 | `swarm`: every brief stands alone; no raw worker dumps | `skills/eng-map` step 3 |
+| `sharpen`: deepen a prompt with practitioner cuts, raw primary material, exact methods, and an external proof check before execution | `skills/sharpen` |
+| `reframe`: map fuzzy problem descriptions to expert vocabulary, verified references, and neighboring-field analogies | `skills/reframe` |
 
 Not adopted: pstack's position that the best spec is code and planning skills are unnecessary. The brief here stays, sized to the tier, because the measured problem is questions arriving after implementation has started.
 

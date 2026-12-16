@@ -7,6 +7,8 @@ description: Start here for any engineering task that will change code, configur
 
 Run `~/.agents/skills/eng/run status` first. It prints active learning modes and any warning in one line. Get vault paths from `~/.agents/skills/eng/run where`.
 
+0. **Prompt check (Tier 2/3, open-ended, optimization, or fuzzy requests only):** Before picking a tier or drafting a brief, offer one line: *"This looks open-ended or optimization-heavy — want to run `sharpen` (deepen the goal/bounds) or `reframe` (name the problem) first, or go straight to `eng-brief`?"* Never ask on clear Tier 1 fixes, typos, or concrete PR comments. If the user says skip, proceed immediately.
+
 1. **Pick the tier** and state it in one line with the reason. The user can overrule it.
 
 | Tier | What it is | What it needs |
