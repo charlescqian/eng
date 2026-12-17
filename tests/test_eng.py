@@ -351,6 +351,26 @@ class Verifier(Fixture):
         self.assertNotIn("SECRET PLAN", text)
         self.assertNotIn("Run the retry test", text)
 
+    def test_the_challenger_prompts_layer_up_deletion_and_10x_coupling_without_plan(self):
+        brief = (
+            "# Brief\n"
+            "## Goal\nKeep retries bounded.\n"
+            "## Assumptions\n1. Jobs are idempotent.\n"
+            "## Plan\nSECRET PLAN DETAILS\n"
+            "## Checks\n1. Run tests.\n"
+        )
+        text = verify.challenge(brief, where="/tmp/repo")
+        self.assertIn("under 200 words", text)
+        self.assertIn("Layer-up deletion", text)
+        self.assertIn("one layer up", text)
+        self.assertIn("10× scale", text)
+        self.assertIn("coupling decision", text)
+        self.assertIn("Keep retries bounded.", text)
+        self.assertIn("Jobs are idempotent.", text)
+        self.assertIn("Working location: /tmp/repo", text)
+        self.assertNotIn("SECRET PLAN DETAILS", text)
+        self.assertNotIn("Run tests.", text)
+
     def test_the_after_phase_needs_a_change(self):
         with self.assertRaises(ValueError):
             verify.prompt(self.BRIEF, "after")

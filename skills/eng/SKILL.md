@@ -15,8 +15,10 @@ Run `~/.agents/skills/eng/run status` first. It prints active learning modes and
 |---|---|---|
 | 0 | Read-only, scratch work, a spike | `return` only |
 | 1 | Reversible, small reach: behind a flag, docs, tests | Two-line brief with one check, `ready` before the first push if `>= 30` non-test lines changed or touching shared specs, manifests, CI/publish pipelines, schemas, migrations, or cross-service contracts, `shepherd` if a PR is opened or pushed, then `return` |
-| 2 | Reversible with effort, or wide reach: a stack, a shared interface | `map` if the area is unfamiliar, `brief`, `challenge`, `verify`, `ready` before the first push, `shepherd` if a PR is opened or pushed, teach-back |
-| 3 | Irreversible, costly or outward-facing: deleting data, a migration, a merge, a message to people, an expensive run | Tier 2, plus the pre-flight question, a cheap smoke test first, and explicit go-ahead |
+| 2 | Reversible with effort, or wide reach: a stack, a shared interface | `map` if the area is unfamiliar, `brief`, `challenge` (single cross-family challenger for routine single-PR briefs; 3-model Council for architectural or multi-PR briefs), `verify`, `ready` before the first push, `shepherd` if a PR is opened or pushed, teach-back |
+| 3 | Irreversible, costly or outward-facing: deleting data, a migration, a merge, a message to people, an expensive run | Tier 2 with automatic 3-model Council `challenge`, plus the pre-flight question, a cheap smoke test first, and explicit go-ahead |
+
+For uncertain design or code choices, invoke `arena` explicitly to run a parallel cross-family bake-off in isolated workspaces.
 
 2. **Before go-ahead, change nothing in the project.** Maps, briefs, and scratch files are fine. Surface open questions now instead of in review.
 3. **After go-ahead**, implement or delegate. Give each delegate the brief and require `return`.

@@ -20,6 +20,16 @@ Use your agent harness native subagent or task-delegation mechanism for Layer 2 
 - Use a separate model family for `challenge` and `verify` when available in your harness.
 - If your harness cannot spawn subagents, open a fresh terminal session with no shared conversation history for verification.
 
+## Council and arena seats
+
+Configure 3 distinct frontier model families in your local `Engineering/Adapters/Runtime.md` for 3-model Council `challenge` passes and opt-in `arena` bake-offs:
+
+| Seat | Model family | Model ID and reasoning level | Context cap / notes |
+|---|---|---|---|
+| Seat 1 | `<family-a>` | `<provider/model-a>` (`<max-reasoning>`) | Read-only `< 200` words for Council; isolated worktree for `arena` |
+| Seat 2 | `<family-b>` | `<provider/model-b>` (`<max-reasoning>`) | Set any context or compaction cap here |
+| Seat 3 | `<family-c>` | `<provider/model-c>` (`<max-reasoning>`) | Degrade to N-1 on failure or quota cap; never duplicate a family |
+
 ## Tracking and dashboards
 
 Run `~/.agents/skills/eng/run track` (or `bin/eng track`) to rebuild `Work/Now.md` from `Work/Domains/*.md` and `Work/Streams/Active/*.md`.

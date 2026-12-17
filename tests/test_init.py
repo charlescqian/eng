@@ -66,9 +66,10 @@ class InitTests(unittest.TestCase):
         self.assertTrue((self.tmp / ".codex" / "AGENTS.md").is_symlink())
         self.assertTrue((self.tmp / ".pi" / "agent" / "AGENTS.md").is_symlink())
 
-    def test_init_installs_all_16_skills_across_all_agent_skill_paths(self):
+    def test_init_installs_all_17_skills_across_all_agent_skill_paths(self):
         result = init.run(runtime="generic", agents="claude-code,codex,pi", non_interactive=True)
         expected_skills = [
+            "arena",
             "brief",
             "challenge",
             "chief-of-staff",
@@ -86,7 +87,7 @@ class InitTests(unittest.TestCase):
             "verify",
             "work-tracker",
         ]
-        self.assertEqual(result["skills_installed"], 16)
+        self.assertEqual(result["skills_installed"], 17)
 
         agents_skills = self.tmp / ".agents" / "skills"
         for name in expected_skills:
@@ -108,6 +109,11 @@ class InitTests(unittest.TestCase):
         self.assertIn("Bucket 2", ready_content)
         self.assertIn("2-Minute", ready_content)
         self.assertIn("Review incomplete", ready_content)
+
+        arena_content = (agents_skills / "arena" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("disable-model-invocation: true", arena_content)
+        self.assertIn("## 1. Frame", arena_content)
+        self.assertIn("## 4. Graft and verify", arena_content)
 
     def test_install_apply_prunes_legacy_skills_and_preserves_unrelated_dirs(self):
         skills_dir = self.tmp / ".agents" / "skills"

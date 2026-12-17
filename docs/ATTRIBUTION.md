@@ -15,6 +15,8 @@ https://github.com/cursor/plugins/tree/main/pstack
 | `swarm`: every brief stands alone; no raw worker dumps | `skills/map` step 3 |
 | `sharpen`: deepen a prompt with practitioner cuts, raw primary material, exact methods, and an external proof check before execution | `skills/sharpen` |
 | `reframe`: map fuzzy problem descriptions to expert vocabulary, verified references, and neighboring-field analogies | `skills/reframe` |
+| `arena`: run parallel candidates across distinct model families in isolated workspaces, cross-judge against a hidden rubric, pick one clean base, and graft verified ideas without averaging divergence | `skills/arena`, `skills/challenge` (3-model Council) |
+| `principle-subtract-before-you-add`: look for layers, flags, dependencies, or steps to delete one layer up before adding code | `templates/challenger.md`, `skills/challenge` |
 
 Not adopted: pstack's position that the best spec is code and planning skills are unnecessary. The brief here stays, sized to the tier, because the measured problem is questions arriving after implementation has started.
 
