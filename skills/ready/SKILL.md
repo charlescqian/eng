@@ -10,13 +10,15 @@ description: Run a read-only pre-review anti-slop gate and produce a 2-Minute Au
 Run this check as a read-only pass on a separate agent.
 Use a separate cross-family frontier model at high or maximum reasoning effort.
 Follow `Engineering/Adapters/Runtime.md` and the workspace policy file for local spawning and model rules.
-Never run this check in the implementer session or in a fork of the implementer session.
-Read the local `git diff` (or target PR diff) plus surrounding repo and zone `AGENTS.md` files.
+Always spawn a brand-new read-only session with zero historical context against the full final diff (`<base>...HEAD`).
+Never run this check in the implementer session, in a fork of it, or by reusing an earlier `ready` session.
+Read the full final diff (`<base>...HEAD`) plus surrounding repo and zone `AGENTS.md` files.
 Edit nothing.
 
 ## When to run
 
 - **Automatic inside the Domain Lead or PR loop:** Run on the local `git diff` before the first push. Run after local tests pass, and alongside or after `verify` on Tier 2 and Tier 3 PRs. Apply to every non-trivial PR (`>= 30` changed non-test lines, or any Tier 2 or Tier 3 PR). Also apply to any diff touching shared specs, manifests, CI or publish pipelines, schemas, migrations, or cross-service contracts, even if `< 30` non-test lines changed. Skip only trivial Tier 1 diffs (`< 30` changed non-test lines outside those files, such as typo or single-flag tweaks) to avoid ceremony. Fix objective slop before pushing to avoid double CI and automated-review cycles.
+- **Fresh zero-history re-run after fixes or rebases:** Spawn a brand-new zero-history `ready` session against the full final diff (`<base>...HEAD`) after any logical code fix. Run the same fresh pass after automated or human review fixes, or after a conflict-resolving or logic-altering rebase. Complete this re-run before pushing or re-requesting human review. Never reuse an earlier `ready` session or rely only on an automated reviewer's narrow incremental patch check.
 - **Standalone (ad-hoc):** Run on any open PR or local branch on demand. Invoke from a Domain Lead, from Chief of Staff (routed to the owning Domain Lead), or from a solo terminal.
 
 ## Verify review inputs first
@@ -38,6 +40,7 @@ Include only unambiguous, objective defects:
 - Repo or zone `AGENTS.md` rule violations (file-size caps, prompt-pinning test assertions, prohibited hooks).
 - Duplicate, padded, or out-of-scope tests that pin deferred gaps in unchanged code.
 - Factual PR description drift against `git diff` (stale filenames, wrong counts, wrong scope claims).
+- Broken CLI, shell, code, or prompt examples in modified `SKILL.md`, prompt, or operational doc files. Literally trace or execute each changed example against the real output format to catch quoting, flag, or parsing bugs.
 
 **Loop rule:** The Domain Lead (or implementer) fixes all Bucket 1 items locally -> re-runs tests -> pushes once -> runs `shepherd`. Never interrupt the user for Bucket 1 items.
 
@@ -48,6 +51,7 @@ Include only real engineering or product trade-offs:
 - Cross-team blast radius.
 - Privacy or data-retention choices.
 - Implicit scope or UX decisions made by the implementer.
+- Repeatedly patched heuristic, regex, exit-code, or special-case lists across review rounds. Inspect the full underlying command, parser, or exit-code boundary instead of judging the narrow patch alone.
 
 **Mandatory 3-part schema for every Bucket 2 item (no bare questions allowed):**
 1. **Choice in diff:** State what the code does now vs. the realistic alternative.

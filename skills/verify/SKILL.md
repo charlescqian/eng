@@ -5,7 +5,7 @@ description: Independent verification by an agent that did not write the change.
 
 # Verify
 
-The verifier is a separate agent: a fresh subagent, child thread, or clean terminal session, on a different model family where available. It is never the implementer, and never a fork of the implementer's thread, because a fork carries the implementer's reasoning.
+The verifier is a separate agent: a fresh subagent, child thread, or clean terminal session, on a different model family where available. It is never the implementer, and never a fork of the implementer's thread, because a fork carries the implementer's reasoning. After logical code fixes or conflict-resolving rebases on Tier 2 or Tier 3 changes, run re-verification in a brand-new zero-history verifier session against the full final diff (`<base>...HEAD`) instead of reusing the prior verifier thread.
 
 The orchestrator or approved brief defines the checks — never let the implementer invent its own checklist. Split verification into **Plumbing** (commands, HTTP status, syntax, isolation) and **Data accuracy** (primary-source ground truth, complete API pagination, full unread outputs, and fail-closed error handling where `404` or errors never report `clear` or `resolved`).
 
